@@ -1,0 +1,17 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #14213d; background: #f4f6fb; }
+header { background: #14213d; color: #fff; padding: 28px max(16px, calc(50vw - 340px)); }
+h1 { margin: 0; font-size: 32px; }
+#info { margin: 4px 0 0; color: #cdd6ea; overflow-wrap: anywhere; }
+main { max-width: 712px; margin: auto; padding: 24px 16px; }
+label { font-weight: 600; }
+.row { display: flex; gap: 8px; margin-top: 6px; }
+input, select, button { font: inherit; min-height: 44px; border-radius: 8px; border: 1px solid #a9b4cc; padding: 0 12px; background: #fff; }
+input { flex: 1; min-width: 0; }
+button { background: #14213d; color: #fff; border-color: #14213d; cursor: pointer; }
+button.del { background: #fff; color: #a11d2b; border-color: #d9a3a9; }
+ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #fff; border-radius: 10px; padding: 12px; }
+li span { flex: 1 1 200px; overflow-wrap: anywhere; }
+li.TERMINEE span { text-decoration: line-through; color: #5b6781; }
+#message { min-height: 24px; }

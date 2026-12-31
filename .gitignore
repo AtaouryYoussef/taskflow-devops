@@ -1,0 +1,14 @@
+target/
+.idea/
+# Réglages propres au poste (chemin du JDK)
+.vscode/settings.json
+*.iml
+.DS_Store
+# Secrets et état Terraform : jamais dans Git
+infra/config.env
+infra/.terraform/
+*.tfstate*
+*.tfplan
+kubeconfig*
+
+.fake

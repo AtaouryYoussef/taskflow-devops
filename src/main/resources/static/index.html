@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaskFlow</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>TaskFlow</h1>
+  <p id="info">Chargement…</p>
+</header>
+<main>
+  <form id="form">
+    <label for="title">Nouvelle tâche</label>
+    <div class="row">
+      <input id="title" maxlength="120" required autocomplete="off" placeholder="Préparer la soutenance">
+      <button>Ajouter</button>
+    </div>
+  </form>
+  <p id="message" role="status"></p>
+  <ul id="tasks"></ul>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
