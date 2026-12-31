@@ -1,0 +1,30 @@
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environnement à ramener à la version précédente
+        type: choice
+        options: [recette, production, dev]
+
+permissions: {}
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    concurrency: deploy-${{ inputs.environment }}
+    env:
+      NS: ${{ inputs.environment }}
+      KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+    steps:
+      - name: Revenir à la version précédente
+        run: |
+          umask 077
+          mkdir -p ~/.kube
+          printf '%s' "$KUBE_CONFIG" > ~/.kube/config
+          kubectl -n "$NS" rollout undo deployment/taskflow
+          kubectl -n "$NS" rollout status deployment/taskflow --timeout=240s
+          kubectl -n "$NS" get deployment taskflow -o wide
+          echo "Rollback terminé en $SECONDS secondes" | tee -a "$GITHUB_STEP_SUMMARY"
