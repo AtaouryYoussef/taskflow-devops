@@ -20,7 +20,7 @@ flowchart TB
 
 | Élément | Choix |
 |---|---|
-| Langage | Java 21, Spring Boot 3.5.16, Tomcat forcé en 10.1.63 pour corriger des failles |
+| Langage | Java 21, Spring Boot 4.1.4 |
 | Port 8080 | Page web et API, exposées sur Internet |
 | Port 8081 | Santé et métriques, visibles seulement dans le cluster |
 | Base | H2 en mémoire sur le PC et dans les tests, PostgreSQL 17 dans Kubernetes |
@@ -104,5 +104,6 @@ Prometheus lit `/actuator/prometheus` toutes les 15 secondes. Alloy envoie les l
 | K3s sur une machine, pas AKS | Coût et simplicité | Pas de haute disponibilité |
 | Trois namespaces, pas trois clusters | Une seule machine à payer | Machine partagée |
 | cloud-init, pas Ansible | Une machine recréée, jamais modifiée à la main | L'exigence IaC-03 demande une justification |
+| Spring Boot 4.1, pas 3.5 | Trois failles critiques de Spring MVC corrigées seulement en version 7 du framework | Migration du test d'intégration |
 | PostgreSQL | Les pods partagent les mêmes données | Pas de sauvegarde |
 | API Kubernetes ouverte | Les machines de GitHub changent d'adresse | Protégée par jeton et TLS |

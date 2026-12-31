@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule: { interval: weekly }
     groups: { maven: { patterns: ["*"] } }
+    # Les changements de version majeure se font à la main
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
