@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: production
+resources:
+  - ../../base
+configMapGenerator:
+  - name: taskflow-config
+    literals:
+      - APP_ENVIRONMENT=production
+      - APP_DEMO_ENABLED=false
+      - CONTEXT_PATH=/
+      - DB_URL=jdbc:postgresql://postgres:5432/taskflow
+      - DB_DDL_AUTO=validate
+patches:
+  # Production : 2 copies minimum, 4 maximum
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: taskflow
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 2
+      - op: replace
+        path: /spec/maxReplicas
+        value: 4

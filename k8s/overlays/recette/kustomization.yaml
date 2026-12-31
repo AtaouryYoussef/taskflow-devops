@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: recette
+resources:
+  - ../../base
+configMapGenerator:
+  - name: taskflow-config
+    literals:
+      - APP_ENVIRONMENT=recette
+      - APP_DEMO_ENABLED=true
+      - CONTEXT_PATH=/recette
+      - DB_URL=jdbc:postgresql://postgres:5432/taskflow
+      - DB_DDL_AUTO=validate
+patches:
+  - target:
+      kind: Ingress
+      name: taskflow
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/http/paths/0/path
+        value: /recette
