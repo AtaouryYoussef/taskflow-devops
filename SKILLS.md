@@ -63,7 +63,7 @@ Mettre à jour cette liste à chaque étape.
 - [x] Trois alertes sur cinq testées avec promtool
 - [x] Fichiers Terraform, Kubernetes et pipeline écrits ; syntaxe contrôlée seulement
 - [x] Application lancée sur le PC et 9 tests réussis avec Spring Boot 3.5.16
-- [ ] 9 tests réussis avec Spring Boot 4.1.4
+- [x] 9 tests réussis avec Spring Boot 4.1.4, aucune faille critique dans l'image
 - [ ] Dépôt GitHub créé, premier pipeline vert
 - [ ] SonarQube Cloud connecté
 - [ ] Compte Azure for Students actif
@@ -83,3 +83,4 @@ Mettre à jour cette liste à chaque étape.
 | 31/12/2026 | Réglages VS Code et Maven Wrapper | L'étudiant n'utilise pas IntelliJ |
 | 31/12/2026 | Trivy lancé avec `--offline-scan` | Maven Central bloquait les machines de GitHub (erreur 429) |
 | 31/12/2026 | Passage de Spring Boot 3.5.16 à 4.1.4 | Trivy a trouvé CVE-2026-47884, CVE-2026-47890 et CVE-2026-59313 dans Spring MVC 6.2 |
+| 31/12/2026 | Image construite sans attestation | Le registre GitHub refusait la première publication (`denied`) |

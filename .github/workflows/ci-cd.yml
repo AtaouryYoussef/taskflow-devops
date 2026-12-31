@@ -89,9 +89,11 @@ jobs:
         run: |
           echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA::12}" >> "$GITHUB_ENV"
           echo "tag=${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+      # Sans attestation : GHCR refuse sinon la première publication ("denied")
       - name: Construire
         run: >
-          docker build --build-arg APP_VERSION="${GITHUB_SHA::12}"
+          docker build --provenance=false --sbom=false
+          --build-arg APP_VERSION="${GITHUB_SHA::12}"
           --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
           -t "$IMAGE" .
       - name: Scanner (échoue si une faille critique est corrigeable)
