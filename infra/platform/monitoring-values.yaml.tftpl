@@ -1,0 +1,93 @@
+fullnameOverride: monitoring
+
+# Seulement nos propres alertes et notre propre tableau de bord
+defaultRules:
+  create: false
+additionalPrometheusRulesMap:
+  taskflow:
+    ${indent(4, alerts)}
+
+# Composants fusionnés dans K3s : rien à surveiller séparément
+kubeControllerManager: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeProxy: { enabled: false }
+kubeEtcd: { enabled: false }
+kubeApiServer: { enabled: false }
+coreDns: { enabled: false }
+
+prometheus:
+  prometheusSpec:
+    retention: 7d
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    resources:
+      requests: { cpu: 50m, memory: 256Mi }
+      limits: { memory: 768Mi }
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources: { requests: { storage: 5Gi } }
+  # Lire les métriques de l'application dans les trois environnements
+  additionalServiceMonitors:
+    - name: taskflow
+      namespaceSelector:
+        matchNames: ["dev", "recette", "production"]
+      selector:
+        matchLabels: { app: taskflow }
+      endpoints:
+        - port: management
+          path: /actuator/prometheus
+
+alertmanager:
+  alertmanagerSpec:
+    secrets: ["alertmanager-smtp"]
+    resources:
+      requests: { cpu: 10m, memory: 32Mi }
+  config:
+    route:
+      receiver: equipe
+      group_by: ["alertname", "namespace"]
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 4h
+      routes: []
+    inhibit_rules: []
+    receivers:
+      - name: equipe
+%{ if email_enabled ~}
+        email_configs:
+          - to: "${email}"
+            from: "${email}"
+            smarthost: smtp.gmail.com:587
+            auth_username: "${email}"
+            auth_password_file: /etc/alertmanager/secrets/alertmanager-smtp/password
+            send_resolved: true
+%{ endif ~}
+    templates: []
+
+grafana:
+  admin:
+    existingSecret: grafana-admin
+  defaultDashboardsEnabled: false
+  resources:
+    requests: { cpu: 25m, memory: 128Mi }
+  grafana.ini:
+    server:
+      root_url: "https://${host}/grafana"
+      serve_from_sub_path: true
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    annotations:
+      traefik.ingress.kubernetes.io/router.entrypoints: websecure
+      traefik.ingress.kubernetes.io/router.tls: "true"
+    path: /grafana
+    pathType: Prefix
+    hosts: []
+  additionalDataSources:
+    - name: Loki
+      type: loki
+      uid: loki
+      access: proxy
+      url: http://loki.monitoring:3100

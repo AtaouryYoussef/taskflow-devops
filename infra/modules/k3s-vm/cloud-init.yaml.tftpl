@@ -1,0 +1,45 @@
+#cloud-config
+swap:
+  filename: /swapfile
+  size: 2147483648
+
+write_files:
+  - path: /etc/rancher/k3s/config.yaml
+    permissions: "0600"
+    content: |
+      tls-san:
+        - ${host}
+      write-kubeconfig-mode: "0600"
+      secrets-encryption: true
+%{ for name, content in manifests ~}
+  - path: /var/lib/rancher/k3s/server/manifests/${name}
+    permissions: "0600"
+    encoding: b64
+    content: ${base64encode(content)}
+%{ endfor ~}
+  # Affiche le kubeconfig à droits limités utilisé par GitHub Actions
+  - path: /usr/local/bin/deployer-kubeconfig
+    permissions: "0700"
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      k() { /usr/local/bin/k3s kubectl -n deploy "$@"; }
+      for _ in $(seq 60); do
+        token=$(k get secret deployer-token -o jsonpath='{.data.token}' 2>/dev/null | base64 -d) || true
+        [ -n "$token" ] && break
+        sleep 5
+      done
+      [ -n "$token" ] || { echo "Jeton introuvable" >&2; exit 1; }
+      ca=$(k get secret deployer-token -o jsonpath='{.data.ca\.crt}')
+      cat <<EOF
+      apiVersion: v1
+      kind: Config
+      clusters: [{name: k3s, cluster: {server: "https://${host}:6443", certificate-authority-data: "$ca"}}]
+      users: [{name: deployer, user: {token: "$token"}}]
+      contexts: [{name: deployer, context: {cluster: k3s, user: deployer}}]
+      current-context: deployer
+      EOF
+
+runcmd:
+  - curl -sfL --retry 5 https://get.k3s.io -o /tmp/install-k3s.sh
+  - INSTALL_K3S_VERSION='${k3s_version}' sh /tmp/install-k3s.sh

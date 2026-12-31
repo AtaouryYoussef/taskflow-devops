@@ -1,0 +1,52 @@
+groups:
+  - name: taskflow
+    rules:
+      - alert: ApplicationIndisponible
+        expr: kube_deployment_status_replicas_available{deployment="taskflow"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "TaskFlow est arrêtée en {{ $labels.namespace }}"
+          description: "Aucun pod ne répond depuis 1 minute."
+
+      - alert: TauxErreursEleve
+        expr: |
+          sum by (namespace) (rate(http_server_requests_seconds_count{status=~"5.."}[2m]))
+            / sum by (namespace) (rate(http_server_requests_seconds_count[2m])) > 0.05
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Plus de 5 % d'erreurs en {{ $labels.namespace }}"
+          description: "Taux d'erreurs actuel : {{ $value | humanizePercentage }}."
+
+      - alert: ReponseLente
+        expr: |
+          histogram_quantile(0.95, sum by (namespace, le) (
+            rate(http_server_requests_seconds_bucket{uri!~"/actuator.*"}[2m]))) > 0.3
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Réponses lentes en {{ $labels.namespace }}"
+          description: "95 % des requêtes répondent en {{ $value | humanizeDuration }} (objectif : 300 ms)."
+
+      - alert: PodRedemarreEnBoucle
+        expr: |
+          sum by (namespace, pod) (
+            increase(kube_pod_container_status_restarts_total{namespace=~"dev|recette|production"}[10m])) > 2
+        labels:
+          severity: warning
+        annotations:
+          summary: "Le pod {{ $labels.pod }} redémarre en boucle"
+          description: "Plus de 2 redémarrages en 10 minutes ({{ $labels.namespace }})."
+
+      - alert: MemoireServeurSaturee
+        expr: 1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Mémoire du serveur presque pleine"
+          description: "Utilisation : {{ $value | humanizePercentage }}."

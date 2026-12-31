@@ -1,0 +1,55 @@
+# Tests des alertes : promtool test rules alerts-test.yaml
+rule_files:
+  - alerts.yaml
+evaluation_interval: 15s
+tests:
+  - name: application arrêtée
+    interval: 15s
+    input_series:
+      - series: 'kube_deployment_status_replicas_available{deployment="taskflow",namespace="recette"}'
+        values: "1x4 0x20"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ApplicationIndisponible
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: ApplicationIndisponible
+        exp_alerts:
+          - exp_labels: { severity: critical, deployment: taskflow, namespace: recette }
+            exp_annotations:
+              summary: "TaskFlow est arrêtée en recette"
+              description: "Aucun pod ne répond depuis 1 minute."
+
+  - name: 10 % d'erreurs
+    interval: 15s
+    input_series:
+      - series: 'http_server_requests_seconds_count{namespace="recette",status="200"}'
+        values: "0+90x40"
+      - series: 'http_server_requests_seconds_count{namespace="recette",status="500"}'
+        values: "0+10x40"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: TauxErreursEleve
+        exp_alerts:
+          - exp_labels: { severity: critical, namespace: recette }
+            exp_annotations:
+              summary: "Plus de 5 % d'erreurs en recette"
+              description: "Taux d'erreurs actuel : 10%."
+
+  - name: réponses lentes
+    interval: 15s
+    input_series:
+      - series: 'http_server_requests_seconds_bucket{namespace="dev",uri="/api/demo/slow",le="0.3"}'
+        values: "0x40"
+      - series: 'http_server_requests_seconds_bucket{namespace="dev",uri="/api/demo/slow",le="1"}'
+        values: "0+10x40"
+      - series: 'http_server_requests_seconds_bucket{namespace="dev",uri="/api/demo/slow",le="+Inf"}'
+        values: "0+10x40"
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: ReponseLente
+        exp_alerts:
+          - exp_labels: { severity: warning, namespace: dev }
+            exp_annotations:
+              summary: "Réponses lentes en dev"
+              description: "95 % des requêtes répondent en 965ms (objectif : 300 ms)."

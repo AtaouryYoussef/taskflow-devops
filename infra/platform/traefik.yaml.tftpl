@@ -1,0 +1,28 @@
+# Traefik (fourni avec K3s) : HTTPS automatique avec Let's Encrypt
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    persistence:
+      enabled: true
+    additionalArguments:
+      - "--certificatesresolvers.letsencrypt.acme.email=${email}"
+      - "--certificatesresolvers.letsencrypt.acme.storage=/data/acme.json"
+      - "--certificatesresolvers.letsencrypt.acme.tlschallenge=true"
+      - "--entrypoints.web.http.redirections.entrypoint.to=:443"
+      - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
+---
+# Un seul certificat pour toutes les adresses de la machine
+apiVersion: traefik.io/v1alpha1
+kind: TLSStore
+metadata:
+  name: default
+  namespace: kube-system
+spec:
+  defaultGeneratedCert:
+    resolver: letsencrypt
+    domain:
+      main: ${host}
