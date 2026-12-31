@@ -67,11 +67,11 @@ jobs:
       - name: Aucun secret dans le code
         run: >
           docker run --rm -v "$PWD:/src" ghcr.io/aquasecurity/trivy:0.77.0
-          fs --scanners secret --severity HIGH,CRITICAL --exit-code 1 /src
+          fs --offline-scan --scanners secret --severity HIGH,CRITICAL --exit-code 1 /src
       - name: Conseils de configuration (non bloquant)
         run: >
           docker run --rm -v "$PWD:/src" ghcr.io/aquasecurity/trivy:0.77.0
-          fs --scanners misconfig --severity HIGH,CRITICAL --exit-code 0 /src
+          fs --offline-scan --scanners misconfig --severity HIGH,CRITICAL --exit-code 0 /src
 
   image:
     name: Image Docker
